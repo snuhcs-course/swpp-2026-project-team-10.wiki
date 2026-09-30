@@ -3,6 +3,7 @@
 | Version | Date | Key changes |
 |---|---|---|
 | 0.1 | 2026-09-30 | Initial draft: abstract, customers, competitive landscape, feature list, functional requirements, 14 user stories with acceptance criteria, non-functional requirements, wireframes with per-screen specifications, assumptions and scope, and glossary. |
+| 0.2 | 2026-09-30 | Feature updates: saved guides (Iteration 2); room codes stay after Iteration 2, so Pix works without signing in; an offline connection with a QR code and a local hotspot that accepts one phone and starts only after both people confirm (F9, Iteration 3–4); guides that keep the reference's background (Iteration 3–4). Remote control: the subject changes the zoom in Iteration 1, and moves or resizes the guide and sets the brightness and flash in Iteration 2; the photographer takes every photo. Iteration 1 test setup: both phones and the server (a laptop) on the same Wi-Fi. Minimum Android version: Android 10. The scope table now lists Iterations 2, 3–4, and 5. |
 
 Items marked **TBD** need a team decision.
 
@@ -20,7 +21,7 @@ Items marked **TBD** need a team decision.
 
 ## 1. Project Abstract
 
-Pix is an Android camera app that helps two people get the portrait one of them has in mind. When friends photograph each other, the person in the photo usually knows the pose and framing they want, but only the photographer sees the screen, which leads to repeated instructions and retakes. Pix gives both people the same view. The photographer adds a pose guide to the camera, either from a gallery photo or from one of four poses that Pix generates for the current scene with an image-editing AI. Pix separates the person from the background and shows them as a semi-transparent cutout or outline that can be moved, resized, and faded. The photographer then invites a friend added by Pix ID. Once the friend accepts, their phone shows the photographer's live camera view with the same guide, over Wi-Fi or cellular data. With the photographer's permission, the friend can also zoom and take the photo from their own phone. Photos are saved at full quality without the guide. In Iteration 1, a room code on the same Wi-Fi network stands in for friend invitations.
+Pix is an Android camera app that helps two people get the portrait one of them has in mind. When friends photograph each other, the person in the photo usually knows the pose and framing they want, but only the photographer sees the screen, which leads to repeated instructions and retakes. Pix gives both people the same view. The photographer adds a pose guide to the camera, either from a gallery photo or from one of four poses that Pix generates for the current scene with an image-editing AI. Pix separates the person from the background and shows them as a semi-transparent cutout or outline that can be moved, resized, and faded. The photographer then invites a friend added by Pix ID. Once the friend accepts, their phone shows the photographer's live camera view with the same guide, over Wi-Fi or cellular data. With the photographer's permission, the friend can also adjust the shot from their own phone: the zoom, and later the guide's position and size, the brightness, and the flash. The photographer takes the photo, and it is saved at full quality without the guide. Without an account, two phones on the same Wi-Fi can also connect with a 6-digit room code, which is how Iteration 1 connects them. Later, a QR code will connect two phones even without internet.
 
 ---
 
@@ -37,7 +38,7 @@ Android smartphone users who regularly take photos of each other, such as friend
 | **Couples and friends on trips** | At a landmark, the person being photographed knows the shot they want, but the photographer cannot see it in their head. They shout instructions back and forth and retake many times. | Show the intended pose on the photographer's screen, and let the subject see the framing themselves. | F2, F3, F6, F7 |
 | **Reference recreators** | They saved a photo from Instagram or Pinterest and want the same pose and framing at their own location. | Turn that photo into a guide that both people can see. | F2, F3, F6 |
 | **People without a pose idea** | They are at a good spot but do not know which pose would look good there. Generic pose libraries do not match their place or outfit. | Pose ideas made from a photo of this person in this place. | F4 |
-| **Self-directing subjects** | People who run a personal social media account and are often photographed by a partner or parent who is less careful about framing. | Control the zoom and the moment of the shot from their own phone. | F7 |
+| **Self-directing subjects** | People who run a personal social media account and are often photographed by a partner or parent who is less careful about framing. | Adjust the zoom, the brightness, and the guide from their own phone. | F7 |
 
 ### 2.3 Two roles in one shoot
 
@@ -46,11 +47,11 @@ Every "shoot together" session has two people with two phones. Roles are decided
 | Role | What they do | What they need |
 |---|---|---|
 | **Photographer** | Holds the phone that takes the photo, sets the pose guide, and invites the subject. | Quick guide setup and adjustment; to see what the subject changed; to decide whether the subject may control the camera. |
-| **Subject** (the friend being photographed) | Stands in the photo and holds their own phone, usually in one hand. | The live framing with the same guide; a few large controls for zoom and shutter; time to lower the phone before the shot. |
+| **Subject** (the friend being photographed) | Stands in the photo and holds their own phone, usually in one hand. | The live framing with the same guide; a few large controls to adjust the zoom, and later the guide and the brightness. |
 
 ### 2.4 Example scenario
 
-> Dongje and Junhyeong are at the Han River. Junhyeong wants a photo like one they saved on Instagram. Dongje opens Pix, which starts on the camera, taps *Guide*, and picks that photo. The person in it appears as an outline on the camera. Dongje drags it to the left third of the frame and taps *Invite* next to Junhyeong in the friend list. Junhyeong's phone shows a notification, and after *Accept*, Junhyeong sees Dongje's camera and the same outline. Junhyeong steps into the outline, taps 2× to zoom in, and presses *Take photo*. After a short countdown, Dongje's phone saves the photo, and the outline is not in it.
+> Dongje and Junhyeong are at the Han River. Junhyeong wants a photo like one they saved on Instagram. Dongje opens Pix, which starts on the camera, taps *Guide*, and picks that photo. The person in it appears as an outline on the camera. Dongje drags it to the left third of the frame and taps *Invite* next to Junhyeong in the friend list. Junhyeong's phone shows a notification, and after *Accept*, Junhyeong sees Dongje's camera and the same outline. Junhyeong steps into the outline and taps 2× to zoom in, and Dongje's camera zooms in right away. When Junhyeong is in position, Dongje presses the shutter, and the saved photo does not include the outline.
 
 ---
 
@@ -74,7 +75,7 @@ Every "shoot together" session has two people with two phones. Roles are decided
 | Guide made from the user's own reference photo | O | X | X | X | **O** |
 | Subject sees the live framing on their own device | X | X | O | O | **O** |
 | The same pose guide shown on the subject's device, in sync | X | X | X | X | **O** |
-| Subject controls zoom and shutter remotely | X | X | O | O | **O** |
+| Subject controls the camera remotely (for example, zoom) | X | X | O | O | **O** |
 | Works with two ordinary phones (no extra hardware) | O | O | O | X | **O** |
 | Available on Android | X | O | O | O | **O** |
 
@@ -84,8 +85,8 @@ Every "shoot together" session has two people with two phones. Roles are decided
 
 - **A shared view, not only a remote.** Remote-viewfinder products show the framing but not the goal. Pix shows the framing and the same pose guide on both phones, so the subject can match the pose without verbal instructions.
 - **A guide from what the user actually wants.** The guide comes from the user's own reference photo or from poses generated for their current scene, not from a fixed library.
-- **Friends anywhere, no extra device.** After adding each other once, two friends connect with one invitation over Wi-Fi or cellular data (Iteration 2 and later).
-- **The photographer stays in control.** Remote control of the camera is allowed only with the photographer's permission.
+- **Friends anywhere, no extra device.** After adding each other once, two friends connect with one invitation over Wi-Fi or cellular data (Iteration 2 and later). Without an account, a room code works on the same Wi-Fi, and a QR code works even without internet (Iteration 3–4).
+- **The photographer stays in control.** Remote control is allowed only with the photographer's permission, and only the photographer takes the photo.
 
 ---
 
@@ -95,9 +96,10 @@ Every "shoot together" session has two people with two phones. Roles are decided
 
 | Iteration | What users can do by the end of it |
 |---|---|
-| **Iteration 1**<br>9/27 – 10/9 · prototype | Open the camera and take photos; add a guide from a gallery photo or from four generated poses (predefined pose templates); adjust the guide; connect a second phone **with a room code on the same Wi-Fi**; see the live view and guide on the second phone; zoom and take the photo from the second phone. |
-| **Iteration 2**<br>tentative | Create a Pix ID; add friends; invite a friend **over Wi-Fi or cellular data**; accept or decline invitations; allow or block remote control; shutter countdown; automatic reconnection; describe the desired pose in words. |
-| **Iteration 3 and later**<br>tentative | Remote focus, exposure, and flash; sending photos to the subject; polish from user testing. Key stories for the user acceptance test (UAT) are fixed by the end of Iteration 3. |
+| **Iteration 1**<br>9/27 – 10/9 · prototype | Open the camera and take photos; add a guide from a gallery photo or from four generated poses (predefined pose templates); adjust the guide; connect a second phone **with a room code on the same Wi-Fi**; see the live view and guide on the second phone; change the zoom from the second phone. |
+| **Iteration 2**<br>from 10/11 · tentative · midterm 10/21 | Create a Pix ID; add friends; invite a friend **over Wi-Fi or cellular data**; accept or decline invitations; move and resize the guide, adjust the brightness, and switch the flash from the subject's phone; allow or block remote control; automatic reconnection; describe the desired pose in words; save guides and reuse them. Room codes stay for use without signing in. |
+| **Iterations 3–4**<br>tentative · heuristic evaluation 11/2, UAT 11/6 | Connect two phones without internet by scanning a QR code; guides that keep the reference's background; set the focus remotely; send photos to the subject; fixes from the heuristic evaluation. Key stories for the user acceptance test (UAT) are fixed by the end of Iteration 3. |
+| **Iteration 5**<br>tentative | Polish, stability, and performance against the non-functional requirements, based on UAT feedback. |
 
 ### 4.2 Feature list
 
@@ -106,13 +108,14 @@ Priority: **Must** = required for the product to make sense · **Should** = impo
 | ID | Feature | What it covers | Priority | Target |
 |---|---|---|---|---|
 | F1 | **Camera** | Opens straight to the live preview; shutter, zoom, tap to focus; saves full-quality photos to the gallery. | Must | It 1 |
-| F2 | **Guide from a reference photo** | Pick a gallery photo; separate the person from the background on the device; preview as a cutout or outline. | Must | It 1 |
-| F3 | **Guide overlay** | Show the guide over the preview; move, resize, fade, switch style, hide, remove; never saved in photos. | Must | It 1 |
+| F2 | **Guide from a reference photo** | Pick a gallery photo; separate the person from the background on the device; preview as a cutout or outline. Later, the guide can keep the background too. | Must / Should | It 1 / It 3–4 |
+| F3 | **Guide overlay** | Show the guide over the preview; move, resize, fade, switch style, hide, remove; never saved in photos. Save guides to reuse them. | Must / Should | It 1 / It 2 |
 | F4 | **AI pose generation** | Four pose candidates of the same person in the same place, generated through the Pix server; pick one as the guide. Predefined poses first, then a pose described in words. | Must / Should | It 1 / It 2 |
-| F5 | **Pix account and friends** | Pix ID, search by exact Pix ID, friend requests, friend list with online status. | Must | It 2 |
+| F5 | **Pix account and friends** | Optional sign-in, needed only for friends; Pix ID, search by exact Pix ID, friend requests, friend list with online status. | Must | It 2 |
 | F6 | **Shoot-together session** | Invitation, live view on the subject's phone, guide sync, leaving and reconnecting, over Wi-Fi or cellular data. | Must | It 1 / It 2 |
-| F7 | **Remote camera control** | The subject zooms and takes the photo; the photographer sees each action and can block it; later focus, exposure, and flash. | Must / Could | It 1 – 3 |
-| F8 | **Room-code session** (prototype) | 6-digit code on the same Wi-Fi. Used only until F5 and F6 invitations exist. | Must (It 1 only) | It 1 |
+| F7 | **Remote control** | From their own phone, the subject changes the zoom, then the guide's position and size, the brightness, and the flash. The photographer sees each action, can block it, and always takes the photo. Remote focus comes later. | Must / Should / Could | It 1 – 3 |
+| F8 | **Room-code session** | 6-digit code on the same Wi-Fi, with no sign-in. The way to connect in Iteration 1, and kept afterward for people without an account. | Must | It 1 |
+| F9 | **Offline connection (QR)** | The photographer's phone creates a local hotspot and shows a QR code; the subject scans it and connects without internet. One phone only, and both people confirm before the session starts. | Should | It 3–4 |
 
 ### 4.3 Detailed requirements
 
@@ -144,6 +147,7 @@ Each requirement describes one behavior the app must show. User stories in 4.4 r
 | FR-2.5 | If the photo shows several people, such as a couple, all of them are kept in the guide. | Should | It 1 |
 | FR-2.6 | The reference photo is processed only on the phone and is never uploaded. | Must | It 1 |
 | FR-2.7 | Closing the picker without choosing returns to the camera, and any existing guide stays unchanged. | Must | It 1 |
+| FR-2.8 | The user can choose a guide that keeps the reference's background, drawn faintly around the person, so that the framing of the place can be matched as well as the pose. | Should | It 3–4 |
 
 #### F3 · Guide overlay
 *Place the guide exactly where the person should stand.*
@@ -157,6 +161,7 @@ Each requirement describes one behavior the app must show. User stories in 4.4 r
 | FR-3.5 | A toggle switches between cutout and outline and keeps the same position and size. | Must | It 1 |
 | FR-3.6 | The user can hide the guide for a moment, remove it, or replace it with another one. | Should | It 2 |
 | FR-3.7 | The guide's position and size are kept relative to the camera image rather than the screen, so the guide lands on the same part of the scene on a phone with a different screen size. | Must | It 1 |
+| FR-3.8 | *Save guide* stores the current guide on the phone. *Add a pose guide* lists saved guides so the user can reuse or delete them. Saved guides never leave the phone. | Should | It 2 |
 
 #### F4 · AI pose generation
 *Pose ideas made for this person in this place.*
@@ -178,8 +183,8 @@ Each requirement describes one behavior the app must show. User stories in 4.4 r
 
 | ID | Requirement | Priority | Target |
 |---|---|---|---|
-| FR-5.1 | Single-phone features (F1–F4) work without an account. | Must | It 2 |
-| FR-5.2 | The first time the user opens *Shoot together*, Pix asks them to sign in (method **TBD**, for example a Google account) and choose a Pix ID. A Pix ID is 4–20 characters of lowercase letters, digits, "." and "_". | Must | It 2 |
+| FR-5.1 | Pix works without an account: single-phone features (F1–F4), room codes (F8), and QR connections (F9) need no sign-in. Only friends and invitations need one. | Must | It 2 |
+| FR-5.2 | The first time the user opens the friend list in *Shoot together*, Pix asks them to sign in (method **TBD**, for example a Google account) and choose a Pix ID. A Pix ID is 4–20 characters of lowercase letters, digits, "." and "_". | Must | It 2 |
 | FR-5.3 | A Pix ID that is taken or breaks the rules is rejected with the reason, and nothing is saved. | Must | It 2 |
 | FR-5.4 | The Friends screen shows the user's own Pix ID. Tapping it copies the ID. | Should | It 2 |
 | FR-5.5 | *Add a friend* finds users only by their exact Pix ID. There is no public list or partial-match search. | Must | It 2 |
@@ -209,29 +214,40 @@ Each requirement describes one behavior the app must show. User stories in 4.4 r
 | FR-6.13 | The first time a session runs on cellular data, Pix says that the live view uses mobile data. | Should | It 2 |
 | FR-6.14 | After a photo is taken in a session, the photographer can send it to the subject in full quality with one tap. | Could | It 3 |
 
-#### F7 · Remote camera control
-*The subject decides the framing and the moment.*
+#### F7 · Remote control
+*The subject fine-tunes the shot from their phone; the photographer takes the photo.*
 
 | ID | Requirement | Priority | Target |
 |---|---|---|---|
 | FR-7.1 | *Subject view* shows zoom chips that match the zoom levels of the photographer's camera. Tapping one changes the photographer's zoom, and the subject sees the result in the live view. | Must | It 1 |
-| FR-7.2 | *Take photo* on *Subject view* makes the photographer's phone take and save the photo exactly as its own shutter would (full resolution, no guide). | Must | It 1 |
-| FR-7.3 | A remote *Take photo* starts a 3-second countdown on both phones, so the subject can lower their phone and pose. The countdown can be turned off. | Should | It 2 |
-| FR-7.4 | The photographer sees a short notice for each remote action ("Junhyeong set zoom to 2×", "Junhyeong took a photo"). The subject sees "Photo saved on Dongje's phone" after a remote capture. | Should | It 1 |
-| FR-7.5 | The photographer can allow or block remote control on *Invite sent* and change it during the session. While it is blocked, the subject's zoom and shutter are disabled with the message "Dongje turned off remote control". | Must | It 2 |
-| FR-7.6 | The photographer's own controls always keep working. If both people change the zoom at the same moment, the later change wins and both phones show the same final level. | Must | It 1 |
-| FR-7.7 | The subject can also set focus, exposure, and flash remotely. | Could | It 3 |
+| FR-7.2 | On *Subject view*, the subject can drag the guide to move it and pinch it to resize it, within the same limits as the photographer (FR-3.2, FR-3.3). Both phones show the change. Opacity and style stay with the photographer. | Must | It 2 |
+| FR-7.3 | *Subject view* has a brightness slider (exposure compensation, within the range the photographer's camera supports) and a flash button (off, auto, on). The flash button is hidden if the photographer's phone has no flash. | Should | It 2 |
+| FR-7.4 | The photographer sees a short notice for each remote action, such as "Junhyeong set zoom to 2×" or "Junhyeong moved the guide". | Should | It 1 |
+| FR-7.5 | The photographer can allow or block remote control on *Invite sent* and change it during the session. While it is blocked, the subject's remote controls are disabled with the message "Dongje turned off remote control". | Must | It 2 |
+| FR-7.6 | The photographer's own controls always keep working, and only the photographer takes photos. If both people change the zoom, the guide, or the brightness at the same moment, the later change wins and both phones show the same final value. | Must | It 1 |
+| FR-7.7 | The subject can also set the focus point remotely. | Could | It 3 |
 
-#### F8 · Room-code session (Iteration 1 prototype)
-*Test the live view before accounts exist.*
+#### F8 · Room-code session
+*Connect on the same Wi-Fi without an account.*
 
 | ID | Requirement | Priority | Target |
 |---|---|---|---|
-| FR-8.1 | In Iteration 1, *Shoot together* offers *Start* (show a code) and *Join* (enter a code). *Start* shows a 6-digit code, "Waiting for your friend…", and *Cancel*. | Must | It 1 |
+| FR-8.1 | *Shoot together* offers *Start* (show a code) and *Join* (enter a code). From Iteration 2 they sit next to the friend list and work without signing in. *Start* shows a 6-digit code, "Waiting for your friend…", and *Cancel*. | Must | It 1 |
 | FR-8.2 | *Join with code* accepts digits only. *Join* stays disabled until all 6 digits are entered. | Must | It 1 |
 | FR-8.3 | A valid code opens *Subject view*. An unknown or expired code shows *Session not found* and keeps the entered code for editing. | Must | It 1 |
 | FR-8.4 | A code expires when the photographer cancels, or after 10 minutes if nobody joins. | Should | It 1 |
 | FR-8.5 | Both screens state that both phones must be on the same Wi-Fi. If the phones cannot connect, Pix shows "Couldn't connect. Make sure both phones are on the same Wi-Fi." | Must | It 1 |
+
+#### F9 · Offline connection with a QR code
+*Connect two phones anywhere, even without internet or a shared Wi-Fi.*
+
+| ID | Requirement | Priority | Target |
+|---|---|---|---|
+| FR-9.1 | *Shoot together* offers *Show QR*. The photographer's phone creates a local hotspot, which has no internet, and shows a QR code with its connection details. | Should | It 3–4 |
+| FR-9.2 | *Scan QR* on the subject's phone reads the code, joins the hotspot, and connects to the photographer's phone without the Pix server. No sign-in is needed. | Should | It 3–4 |
+| FR-9.3 | For security, the photographer's phone accepts only one phone per QR code. Later attempts are refused. | Should | It 3–4 |
+| FR-9.4 | When a phone connects, both phones show "Connected" with the other phone's name. The live view and remote control start only after both people tap *Resume*, so a stranger who connected first cannot join unnoticed. *Cancel* ends the connection and shows a new QR code. | Should | It 3–4 |
+| FR-9.5 | The session works over the hotspot alone. Pose generation still needs the photographer's phone to have its own internet connection. | Should | It 3–4 |
 
 ### 4.4 User stories and acceptance criteria
 
@@ -376,26 +392,27 @@ Each story lists its scenarios in Given-When-Then form. **Normal** is the expect
 | **Normal** | Both phones show the guide | Dongje drags, pinches, fades, or restyles it | My phone shows the same change within 0.3 s. |
 | **Normal** | Both phones show the guide | Dongje removes or replaces it | My phone removes or replaces it too. |
 | **Edge** | My screen has a different aspect ratio from Dongje's | The guide is shown | It covers the same part of the camera image; the offset is at most 3% of the frame width. |
-| **Failure** | I am on *Subject view* | I try to drag or pinch the guide | Nothing changes. Only the photographer can edit the guide. |
+| **Failure** | I am on *Subject view* | I look for the guide's opacity or style controls | There are none; only Dongje changes the opacity and style. In Iteration 1, I cannot move or resize the guide either (FR-7.2 adds this in Iteration 2). |
 
-#### US-12 · Zoom and take the photo from my phone
-<sub>F7 · FR-7.1–7.6 · Iteration 1 (zoom, shutter) → Iteration 2 (permission, countdown) · UAT candidate</sub>
+#### US-12 · Adjust the shot from my phone
+<sub>F7 · FR-7.1–7.6 · Iteration 1 (zoom) → Iteration 2 (guide, brightness, flash, permission) · UAT candidate</sub>
 
-> As a subject, I want to zoom the photographer's camera and take the photo from my phone, so that I get the framing and timing I want without shouting instructions.
+> As a subject, I want to adjust the photographer's zoom, the guide, and the brightness from my phone, so that I get the framing I want without shouting instructions.
 
 | Case | Given | When | Then |
 |---|---|---|---|
 | **Normal** | We are connected and remote control is allowed | I tap 2× | Dongje's camera zooms to 2×, I see it within 0.5 s, and Dongje sees "Junhyeong set zoom to 2×". |
-| **Normal** | We are connected and remote control is allowed | I tap *Take photo* | A 3-second countdown appears on both phones. Dongje's phone then saves the photo without the guide, and I see "Photo saved on Dongje's phone". |
-| **Failure** | Dongje turned off remote control | I look at my controls | The zoom chips and *Take photo* are disabled with "Dongje turned off remote control". The live view continues. |
-| **Failure** | The countdown is running | The connection drops | No photo is taken, and both phones say so. |
+| **Normal** | We are connected and remote control is allowed (It 2) | I drag the guide to the right and pinch it larger | The guide moves and grows on both phones, and Dongje sees "Junhyeong moved the guide". |
+| **Normal** | We are connected and remote control is allowed (It 2) | I raise the brightness slider | Dongje's preview and my live view get brighter within 0.5 s. |
+| **Failure** | Dongje turned off remote control (It 2) | I look at my controls | My remote controls are disabled with "Dongje turned off remote control". The live view continues. |
 | **Edge** | Dongje's phone has no ultra-wide lens | *Subject view* opens | The 0.6× chip is not shown. |
+| **Edge** | Dongje's phone has no flash (It 2) | *Subject view* opens | The flash button is not shown. |
 | **Edge** | Dongje and I change the zoom at almost the same moment | Both changes arrive | The later change wins, and both phones show the same zoom level. |
 
-#### US-13 · Join with a room code (Iteration 1 prototype)
-<sub>F8 · FR-8.1–8.5 · Iteration 1 only</sub>
+#### US-13 · Join with a room code
+<sub>F8 · FR-8.1–8.5 · Iteration 1</sub>
 
-> As a subject testing the prototype, I want to join the photographer's session by entering a 6-digit code, so that we can try the live view before accounts exist.
+> As a subject without a Pix account, I want to join the photographer's session by entering a 6-digit code, so that we can shoot together on the same Wi-Fi without signing in.
 
 | Case | Given | When | Then |
 |---|---|---|---|
@@ -428,7 +445,7 @@ Targets are measured on a Galaxy S22 unless stated otherwise. "(It 2)" means the
 | NFR-4 | Response latency | The first pose candidate appears within 20 s and all four within 30 s. Requests stop at 30 s. | Timing logs over 10 requests on Wi-Fi. |
 | NFR-5 | Response latency | The live view on the subject's phone lags the real scene by at most 0.5 s on the same Wi-Fi and at most 0.8 s over cellular data or a relay (It 2). | Point the camera at a running stopwatch and photograph both screens together; 10 samples per network. |
 | NFR-6 | Quality | The live view runs at 720p and 24 fps or more on Wi-Fi. On a weak network it lowers quality, but not below 480p and 15 fps, instead of freezing. | Connection statistics logged during sessions. |
-| NFR-7 | Response latency | Guide changes appear on the other phone within 0.3 s. A remote zoom is visible within 0.5 s. A remote capture starts within 1 s after the countdown ends. | Timestamps logged on both phones; 20 actions each. |
+| NFR-7 | Response latency | Guide changes appear on the other phone within 0.3 s. A remote zoom (and, from Iteration 2, a remote guide or brightness change) is visible within 0.5 s. | Timestamps logged on both phones; 20 actions each. |
 | NFR-8 | Accuracy | The guide's position differs between the two phones by at most 3% of the frame width, including phones with different aspect ratios. | Screenshots from both phones; compare the guide center. |
 | NFR-9 | Response latency | 95% of invitations arrive within 5 s. The live view starts within 10 s after *Accept*. (It 2) | 20 invitations with logged times. |
 | NFR-10 | Reliability | At least 90% of sessions connect in each network combination: same Wi-Fi, different Wi-Fi, Wi-Fi with cellular, and cellular with cellular. (It 2) | 10 trials per combination. |
@@ -436,9 +453,9 @@ Targets are measured on a Galaxy S22 unless stated otherwise. "(It 2)" means the
 | NFR-12 | Resource use | A 10-minute session uses at most 10% of the photographer's battery. The live view uses at most 2.5 Mbps, about 190 MB per 10 minutes. | Battery statistics; bitrate from connection statistics. |
 | NFR-13 | Privacy | Reference photos never leave the phone. A scene photo is sent only when the user asks for poses, only to the Pix server, and it is deleted there once the response is returned. Nothing from the live view is recorded or stored on any server. | Code review; server log review. |
 | NFR-14 | Security | API keys exist only on the server. All server traffic uses HTTPS or WSS. The live view and control messages are encrypted end to end between the phones, and a relay server cannot read them. | Inspect the APK for keys; configuration review. |
-| NFR-15 | Access control | Only accepted friends can invite each other. Pix IDs are found only by exact match. Remote control works only while the photographer allows it. (It 2) | API tests with non-friend and blocked cases. |
+| NFR-15 | Access control | Only accepted friends can invite each other. Pix IDs are found only by exact match. Remote control works only while the photographer allows it. (It 2) A QR connection accepts only one phone and starts only after both people tap *Resume*. (It 3–4) | API tests with non-friend and blocked cases; a third phone tries to join a QR session. |
 | NFR-16 | Usability | Controls on *Subject view* are at least 48 dp and reachable with one thumb. Every failure screen says what happened and offers both a retry and a way back. A first-time user can add a guide and take a photo without help. | Hallway test with 5 people: at least 4 finish "add a guide and shoot" within 1 minute. |
-| NFR-17 | Compatibility | Pix runs on Android phones in portrait orientation. It is tested on a Galaxy S22 and a Galaxy S23 Ultra. The minimum Android version is **TBD**. | Full test pass on both devices each iteration. |
+| NFR-17 | Compatibility | Pix runs on Android phones in portrait orientation. It is tested on a Galaxy S22 and a Galaxy S23 Ultra. The minimum version is Android 10 (API 29). | Full test pass on both devices each iteration. |
 | NFR-18 | Scalability | The server handles at least 50 sessions at the same time (100 users). This is sized for demos and the UAT, not for a public launch. | Load test script. |
 
 ---
@@ -504,8 +521,8 @@ In the tables below, **Input → result** lists what the user can do on the scre
 
 | Screen | Shows | Input → result | Not allowed / failure |
 |---|---|---|---|
-| **Invite sent** | "Waiting for Junhyeong"; "Junhyeong gets a notification. The live view starts when they accept."; toggle "Let Junhyeong control zoom and shutter" (on by default). | Toggle → allow or block remote control · *Cancel invite* → Friends · Friend accepts → Friend connected. | Declined or no answer in 30 s → Invite not accepted. |
-| **Friend connected** | Camera + guide with the badge "Live · Junhyeong connected"; notices for remote actions ("Junhyeong set zoom to 2×"); *End session*. | All camera and guide inputs from Flow 1 · *End session* → Camera alone, and the subject is told · Remote zoom or shutter from the subject → applied here. | Subject leaves or disconnects → banner "Junhyeong left" or "Junhyeong disconnected"; the camera keeps working. |
+| **Invite sent** | "Waiting for Junhyeong"; "Junhyeong gets a notification. The live view starts when they accept."; toggle "Let Junhyeong adjust the camera and guide" (on by default). | Toggle → allow or block remote control · *Cancel invite* → Friends · Friend accepts → Friend connected. | Declined or no answer in 30 s → Invite not accepted. |
+| **Friend connected** | Camera + guide with the badge "Live · Junhyeong connected"; notices for remote actions ("Junhyeong set zoom to 2×"); *End session*. | All camera and guide inputs from Flow 1 · *End session* → Camera alone, and the subject is told · Remote zoom (and, from Iteration 2, guide, brightness, and flash) from the subject → applied here. | Subject leaves or disconnects → banner "Junhyeong left" or "Junhyeong disconnected"; the camera keeps working. |
 | **Invite not accepted** | "Junhyeong declined or didn't answer within 30 seconds." | *Invite again* → Invite sent · *Back to camera* → Camera. | — |
 
 ### 6.6 Flow 5 · Shoot together, subject's phone
@@ -517,14 +534,14 @@ In the tables below, **Input → result** lists what the user can do on the scre
 | Screen | Shows | Input → result | Not allowed / failure |
 |---|---|---|---|
 | **Invitation** | Opened from the notification "Dongje invites you to shoot together"; "You'll see the framing and pose guide live." | *Accept* → Subject view · *Decline* → closes, and the photographer sees Invite not accepted. | Expired or cancelled → "This invitation is no longer available" (screen to be drawn). |
-| **Subject view** | Photographer's live camera with the synced guide; "Dongje's camera"; *Leave*; zoom chips (only levels the photographer's phone supports); *Take photo*. | Zoom chip → photographer's zoom changes · *Take photo* → countdown, then capture on the photographer's phone · *Leave* (or system back, then confirm) → own Camera. | The guide cannot be moved or resized here. Remote control blocked → controls disabled with a message. Connection lost → Connection lost. |
+| **Subject view** | Photographer's live camera with the synced guide; "Dongje's camera"; *Leave*; zoom chips (only levels the photographer's phone supports); from Iteration 2, a brightness slider and a flash button. No shutter. | Zoom chip → photographer's zoom changes · (It 2) drag or pinch the guide → it moves or resizes on both phones · (It 2) brightness slider or flash button → applied to the photographer's camera · *Leave* (or system back, then confirm) → own Camera. | The guide's opacity and style cannot be changed here, and in Iteration 1 it cannot be moved or resized either. Remote control blocked → controls disabled with a message. Connection lost → Connection lost. |
 | **Connection lost** | "Video stopped · Check your connection and reconnect". | *Reconnect* → Subject view if the session is still open, otherwise "Session ended" → Camera · *Leave* → Camera. | — |
 
-### 6.7 Flow 6 · Room code (Iteration 1 prototype only)
+### 6.7 Flow 6 · Room code
 
 ![Wireflow 6: room code prototype](images/flow6_room_code_prototype.jpg)
 
-*Figure 6. Room code → Join with code → Subject view, with the "Session not found" failure. This flow is replaced by Flows 3–5 in Iteration 2.*
+*Figure 6. Room code → Join with code → Subject view, with the "Session not found" failure. From Iteration 2 it stays next to the friend list for people without an account.*
 
 | Screen | Shows | Input → result | Not allowed / failure |
 |---|---|---|---|
@@ -534,7 +551,7 @@ In the tables below, **Input → result** lists what the user can do on the scre
 
 ### 6.8 Screens still to be drawn
 
-These screens follow from the requirements above but are not yet in the wireframe. They will be added before Iteration 2 work starts.
+These screens follow from the requirements above but are not yet in the wireframe. Each is added before the iteration that builds it.
 
 | Screen | Purpose | Requirement |
 |---|---|---|
@@ -543,8 +560,12 @@ These screens follow from the requirements above but are not yet in the wirefram
 | Pix ID setup | Sign in, then choose a Pix ID with live rule checking. | FR-5.2, FR-5.3 |
 | Friend requests | List of received requests with *Accept* / *Decline*. | FR-5.7 |
 | Invitation no longer available | Shown when an expired or cancelled invitation is opened. | FR-6.4 |
-| Subject view, control blocked | Disabled zoom and shutter with the reason. | FR-7.5 |
+| Subject view (update) | Remove *Take photo* from Flows 5 and 6; add the brightness slider and flash button (It 2). | FR-7.2, FR-7.3 |
+| Subject view, control blocked | Disabled remote controls with the reason. | FR-7.5 |
 | Pose description input | Text field (100 characters) on Add a pose guide. | FR-4.8 |
+| Saved guides | *Save guide* on Camera + guide; the saved list on Add a pose guide. | FR-3.8 |
+| Background option | A switch on Reference confirm that keeps the background in the guide. | FR-2.8 |
+| Show QR, Scan QR, Connected | The QR code and hotspot status; the scanner; both phones confirm with *Resume*. | FR-9.1–9.4 |
 
 ### 6.9 Rules for every screen
 
@@ -561,17 +582,18 @@ These screens follow from the requirements above but are not yet in the wirefram
 **Assumptions**
 - Both people have an Android phone with Pix installed.
 - The photographer's phone has a rear camera. Multiple lenses are optional.
-- Pose generation, friends, and invitations need an internet connection. The camera and gallery guides work offline.
+- Pose generation, friends, and invitations need an internet connection. The camera and gallery guides work offline, and from Iteration 3–4 two phones can connect offline with a QR code (F9).
 
 **Constraints**
 - The image-editing API has usage costs and rate limits. The API is chosen in Iteration 1 (**TBD**).
-- Iteration 1 connects phones only on the same Wi-Fi. Cellular connections need a relay server, planned for Iteration 2.
+- In Iteration 1, both phones and the Pix server, which runs on a laptop, are on the same Wi-Fi network, and the phones connect with a room code. Cellular connections need a relay server, planned for Iteration 2.
 - Development follows the course schedule: about 10 hours of work per member per iteration.
 
 **Out of scope**
 - iOS, tablets, and landscape layouts.
 - Video recording and sessions with more than two phones.
 - Scoring how well the pose matches, and automatic capture (dropped after the team's early demo).
+- Taking the photo from the subject's phone; the photographer always takes the photo.
 - Beauty filters and photo editing.
 - Public profiles or a social feed.
 - Running the generative model on the phone.
@@ -589,6 +611,9 @@ These screens follow from the requirements above but are not yet in the wirefram
 | **Pose candidate** | One of four images generated from the scene photo, showing the same person and place in a different pose. |
 | **Session** | A live connection between one photographer's phone and one subject's phone. |
 | **Live view** | The photographer's camera image as shown on the subject's phone. |
+| **Remote control** | The subject adjusting the shot from their own phone: the zoom in Iteration 1, and the guide's position and size, the brightness, and the flash from Iteration 2. The photographer always takes the photo. |
 | **Pix ID** | A unique user name, such as "junhyeong.h", that friends use to find each other. |
-| **Room code** | A 6-digit code used only in the Iteration 1 prototype to join a session on the same Wi-Fi. |
+| **Room code** | A 6-digit code that connects two phones on the same Wi-Fi without an account. |
 | **Relay** | A server that forwards the encrypted live view when the two phones cannot connect directly, for example on cellular data. |
+| **QR connection** | Connecting two phones without internet: the photographer's phone creates a local hotspot and shows its details as a QR code, which the subject scans (Iteration 3–4). |
+| **Saved guide** | A guide stored on the phone to reuse later (Iteration 2). |
