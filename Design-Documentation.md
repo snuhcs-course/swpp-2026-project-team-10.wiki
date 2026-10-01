@@ -484,7 +484,7 @@ sealed interface SessionEntry {
 }
 sealed interface SessionState {
     data object Idle : SessionState
-    data class Waiting(val entry: SessionEntry) : SessionState       // code shown, waiting for the subject
+    data class Waiting(val code: String) : SessionState              // photographer: room code shown, waiting for the subject
     data class Connecting(val sessionId: String?) : SessionState
     data class Connected(val sessionId: String, val peer: PeerInfo, val role: Role) : SessionState
     data class Ended(val reason: EndReason) : SessionState
@@ -525,7 +525,7 @@ Each protocol has a summary table, followed by a JSON example for every message 
 
 #### 2.5.1 Data channel protocol (phone ↔ phone)
 
-The photographer opens two channels when it creates the offer: `realtime` (`ordered = false`, `maxRetransmits = 0`) and `reliable` (ordered, reliable). Every message uses one JSON envelope: `v` is the protocol version, `t` the type, `seq` a counter per type, `ts` the send time in milliseconds, and `b` the body. Receivers ignore unknown types, so older builds keep working, and drop a `realtime` message whose `seq` is not newer than the last one applied for that type. Only the photographer takes photos; the subject sends zoom requests.
+The photographer opens two channels when it creates the offer: `realtime` (`ordered = false`, `maxRetransmits = 0`) and `reliable` (ordered, reliable). Every message uses one JSON envelope: `v` is the protocol version, `t` the type, `seq` a counter per type, `ts` the send time in milliseconds, and `b` the body. In code, `SessionMessage` uses `t` as its class discriminator, so the codec keeps `t` at the top and moves the other fields into `b`. Receivers ignore unknown types, so older builds keep working, and drop a `realtime` message whose `seq` is not newer than the last one applied for that type. Only the photographer takes photos; the subject sends zoom requests.
 
 | Type | Channel | Dir. | Purpose |
 |----|----|----|----|
